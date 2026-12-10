@@ -32,6 +32,7 @@ screenplay
 - Custom and parallel LangChain Ollama answer providers
 - Pytest test suite
 - 30-case, ten-screenplay retrieval evaluation with Recall@k, MRR, and screenplay Hit@1
+- 13-case answer evaluation with factuality, evidence-support, citation, and abstention review
 
 ## Quick Demo
 
@@ -164,15 +165,40 @@ python scripts/build_chroma_index.py --scripts data/screenplays
 python scripts/evaluate_retrieval.py --retrievers chroma
 ```
 
+Run the answer-level evaluation with the local generator and score the outputs
+using the checked-in human review rubric:
+
+```bash
+OLLAMA_HOST=http://127.0.0.1:11434 OLLAMA_MODEL=granite4.2:3b \
+    python scripts/evaluate_answers.py --retrievers tfidf
+python scripts/score_answer_results.py
+```
+
+Per-question outputs are saved under `evaluation/results/` and
+`evaluation/answer_results/`. Answer generation uses a fixed seed and
+temperature, at most three evidence scenes and 6,000 evidence characters, and
+a 160-token response cap. The answer benchmark uses temporary `[E1]` evidence
+labels, which the scorer resolves to screenplay and scene IDs; this checks
+retrieved-source attribution, not the production citation syntax itself.
+
 ## Retrieval Results
 
-On the 30-question sample-corpus set with TF-IDF and `top_k=5`:
+On the 30-question sample-corpus set with `top_k=5`:
 
-| Metric | Result |
-| --- | ---: |
-| Screenplay Hit@1 | 96.7% (29/30) |
-| Scene Recall@5 | 66.7% (20/30) |
-| Scene MRR | 0.434 |
+| Retriever | Screenplay Hit@1 | Scene Recall@5 | Scene MRR |
+| --- | ---: | ---: | ---: |
+| TF-IDF | 96.7% (29/30) | 66.7% (20/30) | 0.434 |
+| Ollama semantic | 100% (30/30) | 73.3% (22/30) | 0.636 |
+| Hybrid | Unavailable | Unavailable | Unavailable |
+| Hybrid + reranking | Unavailable | Unavailable | Unavailable |
+| Chroma | Skipped | Skipped | Skipped |
+
+Semantic retrieval performed best on this small labeled set. Per-range Recall@5
+was 60% / 80% / 60% for TF-IDF and 60% / 90% / 70% for semantic across
+early / middle / late questions. Hybrid runs could not reach the local
+embedding endpoint during the comparison. Chroma was safely skipped because
+its index contained 6 scenes from `data/script.txt`, not the current 2,603-scene
+corpus.
 
 Screenplay identification is strong on this curated set, but the expected scene
 appears in the top five in only two-thirds of cases. The benchmark measures
@@ -185,6 +211,30 @@ contains about 1.56 million characters across 2,603 scenes, exceeding the
 131,072-token context window reported by the local `granite4.2:3b` model. A
 future fair answer-level comparison needs a fixed context budget, curated answer
 labels, and separate correctness and grounding scores.
+
+## Answer Results
+
+The 13-case answer set has one answerable question per screenplay and three
+unanswerable probes. The local `granite4.2:3b` generator was evaluated with
+TF-IDF retrieval; the semantic answer run was unavailable because the embedding
+endpoint timed out on its repeat request.
+
+| Outcome | Overall | Answerable | Unanswerable |
+| --- | ---: | ---: | ---: |
+| Factual correctness (answered cases only) | 100% (3/3) | 100% (3/3) | N/A (no factual answers) |
+| Answer coverage | 3/10 answerable questions | 30% (3/10) | N/A |
+| Claims supported by cited evidence | 100% (3/3 factual answers) | 100% (3/3 factual answers) | N/A (no factual claims) |
+| Citation validity | 100% (3/3 cited answers) | 100% (3/3 cited answers) | N/A (no citations needed) |
+| Appropriate abstention | 61.5% (8/13) | 50% (5/10) | 100% (3/3) |
+
+Factuality and claim support were manually reviewed against expected facts and
+the cited scene text; evidence-label resolution was checked automatically.
+Factuality, support, and citation scores are N/A for abstentions; answer
+coverage is reported separately to expose refusals on answerable cases. The
+sample is small and curated. The model answered only three of ten answerable
+questions, while two other abstentions were appropriate because retrieval
+missed the expected scene. This helps separate retrieval from generation
+failures but does not prove RAG superiority over direct-context prompting.
 
 ## Input Limits
 
@@ -201,7 +251,7 @@ scene splitter rather than a universal screenplay-format parser.
 
 ## Future Extensions
 
-- Add answer-level evaluation against a fixed context budget, including citation support and abstention quality
+- Expand answer-level evaluation and score it against additional retrievers when embedding service is available
 - Expand format support and add OCR for scanned scripts
 - Compare cross-encoder reranking with the current TF-IDF reranker
 - Add workflow orchestration after the linear RAG pipeline is measured

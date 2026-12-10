@@ -19,7 +19,7 @@ def test_build_prompt_contains_role_question_and_scene_evidence():
     assert ASSISTANT_DIRECTOR.instructions in prompt.system
     assert "do not treat them as mandatory headings" in prompt.system
     assert "Answer naturally unless the user requests a specific format." in prompt.system
-    assert "When a screenplay ID is shown, cite as [Screenplay ID, Scene N: HEADING]" in prompt.system
+    assert "replacing placeholders with the evidence metadata" in prompt.system
     assert "Include a compact Sources footer containing only scenes you cited." in prompt.system
     assert "Treat the retrieved screenplay evidence as authoritative." in prompt.system
     assert "Treat conversation history as context, not evidence." in prompt.system

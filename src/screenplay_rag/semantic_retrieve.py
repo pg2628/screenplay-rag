@@ -16,6 +16,8 @@ class OllamaSemanticRetriever:
         self.model = model or os.environ.get(
             "OLLAMA_EMBED_MODEL", "granite-embedding:278m"
         )
+        self._scene_cache_key: tuple[tuple[str, ...], ...] | None = None
+        self._scene_embeddings: list[list[float]] = []
 
     def __call__(
         self,
@@ -27,12 +29,32 @@ class OllamaSemanticRetriever:
         if not query.strip() or not scenes or top_k <= 0:
             return []
 
-        texts = [query] + [str(scene.get("embedding_text", "")) for scene in scenes]
-        embeddings = self._embed(texts)
-        query_embedding = embeddings[0]
+        scene_cache_key = tuple(
+            tuple(
+                str(scene.get(key, ""))
+                for key in (
+                    "screenplay_id",
+                    "source",
+                    "scene_number",
+                    "heading",
+                    "embedding_text",
+                )
+            )
+            for scene in scenes
+        )
+        if scene_cache_key != self._scene_cache_key:
+            texts = [query] + [
+                str(scene.get("embedding_text", "")) for scene in scenes
+            ]
+            embeddings = self._embed(texts)
+            query_embedding = embeddings[0]
+            self._scene_embeddings = embeddings[1:]
+            self._scene_cache_key = scene_cache_key
+        else:
+            query_embedding = self._embed([query])[0]
         scores = [
             self._cosine_similarity(query_embedding, embedding)
-            for embedding in embeddings[1:]
+            for embedding in self._scene_embeddings
         ]
         ranked_indexes = sorted(
             range(len(scenes)), key=lambda index: scores[index], reverse=True

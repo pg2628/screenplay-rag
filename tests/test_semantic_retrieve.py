@@ -64,6 +64,38 @@ def test_semantic_retriever_batches_embeddings_and_ranks_scenes(monkeypatch):
     ]
 
 
+def test_semantic_retriever_reuses_scene_embeddings_and_invalidates_on_change(monkeypatch):
+    requests = []
+
+    def fake_urlopen(request, timeout):
+        payload = json.loads(request.data.decode("utf-8"))
+        requests.append(payload["input"])
+        return FakeResponse(
+            {"embeddings": [[1.0, 0.0] for _ in payload["input"]]}
+        )
+
+    monkeypatch.setattr("screenplay_rag.semantic_retrieve.urlopen", fake_urlopen)
+    retriever = OllamaSemanticRetriever(model="granite-embedding:278m")
+    scenes = [
+        {
+            "screenplay_id": "sample",
+            "scene_number": 1,
+            "embedding_text": "A scene.",
+        }
+    ]
+
+    retriever("first question", scenes)
+    retriever("second question", scenes)
+    changed_scenes = [{**scenes[0], "embedding_text": "A revised scene."}]
+    retriever("third question", changed_scenes)
+
+    assert requests == [
+        ["first question", "A scene."],
+        ["second question"],
+        ["third question", "A revised scene."],
+    ]
+
+
 def test_semantic_retriever_uses_environment_model(monkeypatch):
     monkeypatch.setenv("OLLAMA_EMBED_MODEL", "custom-embedding")
 

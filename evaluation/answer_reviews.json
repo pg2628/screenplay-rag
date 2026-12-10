@@ -1,0 +1,17 @@
+{
+  "tfidf": {
+    "batman-table": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 0, "review_notes": "Scene 1 shows Rachel pulling Bruce under a table; the model abstains despite retrieving it."},
+    "dunkirk-george": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 0, "review_notes": "Scene 98 contains George's school-pride answer; the model abstains despite retrieving it."},
+    "following-threat": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 0, "review_notes": "Scene 88 contains the hammer threat; the model abstains despite retrieving it."},
+    "inception-mal": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 0, "review_notes": "Retrieved scene 142 contains Mal's leap-of-faith request, but the model abstains."},
+    "interstellar-getty": {"factual_correct": 1, "claims_supported_by_cited_evidence": 1, "appropriate_abstention": 1, "review_notes": "Correctly identifies Getty and cites retrieved scene 183."},
+    "memento-photo": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 1, "review_notes": "Top-three evidence omitted expected scene 1; abstention is appropriate."},
+    "oppenheimer-hat": {"factual_correct": 1, "claims_supported_by_cited_evidence": 1, "appropriate_abstention": 1, "review_notes": "Correctly describes the hat blowing off and being picked up; cited scene 277."},
+    "tenet-audi": {"factual_correct": 1, "claims_supported_by_cited_evidence": 1, "appropriate_abstention": 1, "review_notes": "Correctly identifies the Audi in scene 137."},
+    "dark-knight-ferries": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 0, "review_notes": "Retrieved scene 321 describes civilians and prisoners boarding, but the model abstains."},
+    "prestige-borden": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 1, "review_notes": "Top-three evidence omitted expected scene 109; abstention is appropriate."},
+    "batman-exam": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 1, "review_notes": "No examination score is present in retrieved evidence; the model abstains."},
+    "interstellar-budget": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 1, "review_notes": "No exact NASA mission budget is present in retrieved evidence; the model abstains."},
+    "tenet-mask-serial": {"factual_correct": null, "claims_supported_by_cited_evidence": null, "appropriate_abstention": 1, "review_notes": "No mask serial number is present in retrieved evidence; the model abstains."}
+  }
+}

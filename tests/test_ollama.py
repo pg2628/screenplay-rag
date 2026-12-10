@@ -60,6 +60,24 @@ def test_ollama_provider_uses_configured_timeout(monkeypatch):
     assert requests == [30]
 
 
+def test_ollama_provider_sends_configured_generation_options(monkeypatch):
+    requests = []
+
+    def fake_urlopen(request, timeout):
+        requests.append(json.loads(request.data.decode("utf-8")))
+        return FakeResponse({"message": {"content": "A deterministic answer."}})
+
+    monkeypatch.setattr("screenplay_rag.ollama.urlopen", fake_urlopen)
+    options = {"temperature": 0.0, "seed": 42}
+
+    OllamaProvider(model="granite4.2:3b", options=options, think=False)(
+        Prompt(system="System", user="Question")
+    )
+
+    assert requests[0]["options"] == options
+    assert requests[0]["think"] is False
+
+
 def test_ollama_provider_reports_request_timeout(monkeypatch):
     def fake_urlopen(request, timeout):
         raise TimeoutError

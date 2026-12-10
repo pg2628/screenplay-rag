@@ -45,7 +45,7 @@ Use these topics as guidance when relevant; do not treat them as mandatory headi
 Answer naturally unless the user requests a specific format.
 
 Source attribution:
-- When a screenplay ID is shown, cite as [Screenplay ID, Scene N: HEADING]; otherwise cite as [Scene N: HEADING].
+- When a screenplay ID is shown, cite as [Screenplay <actual ID>, Scene <actual number>: <actual heading>], replacing placeholders with the evidence metadata; otherwise cite as [Scene <actual number>: <actual heading>].
 - Include a compact Sources footer containing only scenes you cited.
 - Treat the retrieved screenplay evidence as authoritative.
 - Treat conversation history as context, not evidence.
