@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "scikit-learn",
+    "pypdf>=5.0",
     "langchain-ollama",
     "langchain-chroma",
 ]

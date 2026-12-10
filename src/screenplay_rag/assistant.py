@@ -6,7 +6,7 @@ from collections.abc import Callable
 from .answer import AnswerProvider, answer_question
 from .chroma_retrieve import ChromaRetriever
 from .hybrid_retrieve import HybridRetriever
-from .ingest import load_script
+from .ingest import load_screenplays
 from .langchain_ollama import LangChainOllamaProvider
 from .ollama import OllamaProvider
 from .prompts import Prompt
@@ -53,6 +53,20 @@ def build_provider(name: str) -> AnswerProvider:
     raise ValueError(f"Unknown provider: {name}")
 
 
+def select_screenplay(
+    scenes: list[dict[str, object]], screenplay_id: str | None
+) -> list[dict[str, object]]:
+    """Optionally limit a loaded collection to one screenplay ID."""
+    if screenplay_id is None:
+        return scenes
+    selected = [
+        scene for scene in scenes if scene.get("screenplay_id") == screenplay_id
+    ]
+    if not selected:
+        raise ValueError(f"No screenplay found with ID: {screenplay_id}")
+    return selected
+
+
 class _ConversationProvider:
     def __init__(
         self,
@@ -90,9 +104,11 @@ def run(
     output_fn: Callable[[str], None] = print,
     reranker: object | None = None,
     candidate_count: int = 10,
+    scripts_path: str = "data/script.txt",
+    screenplay_id: str | None = None,
 ) -> str:
     """Read one question, answer it in the selected role, and print it."""
-    scenes = load_script("data/script.txt")
+    scenes = select_screenplay(load_screenplays([scripts_path]), screenplay_id)
     question = input_fn("Ask a question: ").strip()
     answer = answer_question(
         question,
@@ -115,9 +131,11 @@ def run_conversation(
     output_fn: Callable[[str], None] = print,
     reranker: object | None = None,
     candidate_count: int = 10,
+    scripts_path: str = "data/script.txt",
+    screenplay_id: str | None = None,
 ) -> None:
     """Keep answering questions until the user exits or sends EOF."""
-    scenes = load_script("data/script.txt")
+    scenes = select_screenplay(load_screenplays([scripts_path]), screenplay_id)
     answer_provider = provider or OllamaProvider()
     history: list[tuple[str, str]] = []
 
@@ -157,6 +175,8 @@ def main(
     parser.add_argument("--provider", choices=PROVIDER_NAMES, default="custom")
     parser.add_argument("--reranker", choices=RERANKER_NAMES, default="none")
     parser.add_argument("--candidate-count", type=int, default=10)
+    parser.add_argument("--scripts", default="data/script.txt")
+    parser.add_argument("--screenplay", help="Limit a directory query to one screenplay ID")
     arguments = parser.parse_args(argv)
     if arguments.candidate_count <= 0:
         parser.error("--candidate-count must be greater than zero")
@@ -168,6 +188,8 @@ def main(
         output_fn,
         reranker if reranker is not None else build_reranker(arguments.reranker),
         arguments.candidate_count if candidate_count is None else candidate_count,
+        arguments.scripts,
+        arguments.screenplay,
     )
 
 

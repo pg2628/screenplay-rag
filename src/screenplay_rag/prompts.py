@@ -28,7 +28,9 @@ def build_prompt(
         scene_number = scene.get("scene_number", "unknown")
         heading = scene.get("heading", "Untitled scene")
         text = scene.get("text", "")
-        evidence.append(f"Scene {scene_number}: {heading}\n{text}")
+        screenplay_id = scene.get("screenplay_id")
+        source_label = f"Screenplay {screenplay_id}, " if screenplay_id else ""
+        evidence.append(f"{source_label}Scene {scene_number}: {heading}\n{text}")
 
     evidence_text = "\n\n".join(evidence) or "No screenplay scenes were retrieved."
 
@@ -43,7 +45,7 @@ Use these topics as guidance when relevant; do not treat them as mandatory headi
 Answer naturally unless the user requests a specific format.
 
 Source attribution:
-- Cite every screenplay factual claim as [Scene N: HEADING].
+- When a screenplay ID is shown, cite as [Screenplay ID, Scene N: HEADING]; otherwise cite as [Scene N: HEADING].
 - Include a compact Sources footer containing only scenes you cited.
 - Treat the retrieved screenplay evidence as authoritative.
 - Treat conversation history as context, not evidence.

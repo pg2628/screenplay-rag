@@ -19,7 +19,7 @@ def test_build_prompt_contains_role_question_and_scene_evidence():
     assert ASSISTANT_DIRECTOR.instructions in prompt.system
     assert "do not treat them as mandatory headings" in prompt.system
     assert "Answer naturally unless the user requests a specific format." in prompt.system
-    assert "Cite every screenplay factual claim as [Scene N: HEADING]." in prompt.system
+    assert "When a screenplay ID is shown, cite as [Screenplay ID, Scene N: HEADING]" in prompt.system
     assert "Include a compact Sources footer containing only scenes you cited." in prompt.system
     assert "Treat the retrieved screenplay evidence as authoritative." in prompt.system
     assert "Treat conversation history as context, not evidence." in prompt.system
@@ -55,3 +55,18 @@ def test_build_prompt_includes_cinematographer_guidance():
     assert "Identify visual ideas as interpretations" in prompt.system
     assert "Do not invent locations" in prompt.system
     assert "does not provide enough visual information" in prompt.system
+
+
+def test_build_prompt_includes_screenplay_identity_in_evidence():
+    prompt = build_prompt(
+        ASSISTANT_DIRECTOR,
+        "What happens?",
+        [{
+            "screenplay_id": "inception-2010",
+            "scene_number": 7,
+            "heading": "INT. HOTEL - NIGHT",
+            "text": "The team prepares the dream.",
+        }],
+    )
+
+    assert "Screenplay inception-2010, Scene 7: INT. HOTEL - NIGHT" in prompt.user

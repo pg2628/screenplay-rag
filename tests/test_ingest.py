@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from screenplay_rag.ingest import load_script, parse_screenplay
+from screenplay_rag.ingest import load_script, load_screenplays, parse_screenplay
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -55,3 +55,48 @@ def test_preamble_is_not_in_first_scene():
     assert len(scenes) == 1
     assert "Preamble text" not in scenes[0]["text"]
     assert "This is not a scene" not in scenes[0]["text"]
+
+
+def test_loaded_script_includes_stable_screenplay_identity(tmp_path):
+    script_path = tmp_path / "sample-script.txt"
+    script_path.write_text("INT. ROOM - DAY\nA conversation.\n", encoding="utf-8")
+
+    scene = load_script(str(script_path))[0]
+
+    assert scene["screenplay_id"] == "sample-script"
+    assert scene["screenplay_title"] == "Sample Script"
+    assert scene["source"] == script_path.resolve().as_posix()
+
+
+def test_load_script_rejects_text_without_recognized_scene_headings(tmp_path):
+    script_path = tmp_path / "unsupported.txt"
+    script_path.write_text("A script without standard scene headings.", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="No INT./EXT. scene headings"):
+        load_script(str(script_path))
+
+
+def test_load_screenplays_expands_directory_in_deterministic_order(tmp_path):
+    (tmp_path / "zeta.txt").write_text("INT. Z - DAY\nZ scene.\n", encoding="utf-8")
+    (tmp_path / "alpha.txt").write_text("INT. A - DAY\nA scene.\n", encoding="utf-8")
+
+    scenes = load_screenplays([tmp_path])
+
+    assert [scene["screenplay_id"] for scene in scenes] == ["alpha", "zeta"]
+
+
+def test_load_screenplays_rejects_duplicate_stems(tmp_path):
+    (tmp_path / "script.txt").write_text("INT. A - DAY\nA scene.\n", encoding="utf-8")
+    (tmp_path / "script.pdf").write_bytes(b"not parsed because stems collide")
+
+    with pytest.raises(ValueError, match="unique stems"):
+        load_screenplays([tmp_path])
+
+
+def test_load_sample_pdf_extracts_scenes_and_identity():
+    pdf_path = PROJECT_ROOT / "data" / "screenplays" / "inception-2010.pdf"
+
+    scenes = load_script(str(pdf_path))
+
+    assert scenes
+    assert all(scene["screenplay_id"] == "inception-2010" for scene in scenes)

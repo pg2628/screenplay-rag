@@ -45,3 +45,29 @@ def test_validate_answer_accepts_multiple_retrieved_citations():
 
     assert result.valid is True
     assert result.cited_scene_numbers == frozenset({"4", "6"})
+
+
+def test_validate_answer_requires_matching_screenplay_identity():
+    scenes = [
+        {"screenplay_id": "inception-2010", "scene_number": 4},
+        {"screenplay_id": "tenet-2020", "scene_number": 4},
+    ]
+
+    result = validate_answer(
+        "The event is shown. [Screenplay inception-2010, Scene 4]", scenes
+    )
+
+    assert result.valid is True
+    assert result.cited_scene_numbers == frozenset({"4"})
+
+
+def test_validate_answer_rejects_ambiguous_unqualified_multi_script_citation():
+    scenes = [
+        {"screenplay_id": "inception-2010", "scene_number": 4},
+        {"screenplay_id": "tenet-2020", "scene_number": 4},
+    ]
+
+    result = validate_answer("The event is shown. [Scene 4]", scenes)
+
+    assert result.valid is False
+    assert result.reason == INVALID_CITATION_MESSAGE

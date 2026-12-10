@@ -35,24 +35,36 @@ class ChromaRetriever:
         if not query.strip() or top_k <= 0:
             return []
 
+        screenplay_ids = sorted(
+            {
+                str(scene["screenplay_id"])
+                for scene in scenes
+                if scene.get("screenplay_id")
+            }
+        )
+        search_options = {"k": top_k}
+        if screenplay_ids:
+            search_options["filter"] = {"screenplay_id": {"$in": screenplay_ids}}
         matches = self.vector_store.similarity_search_with_relevance_scores(
-            query, k=top_k
+            query, **search_options
         )
         results = []
         for document, score in matches:
             metadata = document.metadata
             text = str(metadata.get("text", document.page_content))
             heading = str(metadata.get("heading", "Untitled scene"))
-            results.append(
-                {
-                    "scene_number": metadata.get("scene_number", "unknown"),
-                    "heading": heading,
-                    "source": metadata.get("source", "unknown"),
-                    "text": text,
-                    "embedding_text": f"{heading}\n{text}",
-                    "score": float(score),
-                }
-            )
+            result = {
+                "scene_number": metadata.get("scene_number", "unknown"),
+                "heading": heading,
+                "source": metadata.get("source", "unknown"),
+                "text": text,
+                "embedding_text": f"{heading}\n{text}",
+                "score": float(score),
+            }
+            for key in ("screenplay_id", "screenplay_title"):
+                if key in metadata:
+                    result[key] = metadata[key]
+            results.append(result)
         return results
 
     def _create_vector_store(self):

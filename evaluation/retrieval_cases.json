@@ -1,62 +1,32 @@
 [
-    {
-        "question": "What happens on Day Two?",
-        "expected_scene_numbers": [
-            4
-        ]
-    },
-    {
-        "question": "Why does Zaki want to stop fighting?",
-        "expected_scene_numbers": [
-            3
-        ]
-    },
-    {
-        "question": "What happens when Najjad shoots the general with the pistol?",
-        "expected_scene_numbers": [
-            6
-        ]
-    },
-    {
-        "question": "Who kills the farmer at the beginning?",
-        "expected_scene_numbers": [
-            1
-        ]
-    },
-    {
-        "question": "What happens in the People's Camp?",
-        "expected_scene_numbers": [
-            3
-        ]
-    },
-    {
-        "question": "What does Najjad use on Day Three?",
-        "expected_scene_numbers": [
-            5
-        ]
-    },
-    {
-        "question": "Who says that war is thankless?",
-        "expected_scene_numbers": [
-            3
-        ]
-    },
-    {
-        "question": "What happens to Zaki?",
-        "expected_scene_numbers": [
-            4
-        ]
-    },
-    {
-        "question": "What happens to the state military?",
-        "expected_scene_numbers": [
-            5
-        ]
-    },
-    {
-        "question": "What does the general say about freedom?",
-        "expected_scene_numbers": [
-            1
-        ]
-    }
+    {"question": "Where do young Bruce and Rachel hide when someone calls her?", "category": "early", "expected_scenes": [{"screenplay_id": "batman-begins-2005", "scene_number": 1}]},
+    {"question": "How does Batman monitor Crane's office at Arkham?", "category": "middle", "expected_scenes": [{"screenplay_id": "batman-begins-2005", "scene_number": 161}]},
+    {"question": "What is Bruce repairing at the disused well when Rachel visits?", "category": "late", "expected_scenes": [{"screenplay_id": "batman-begins-2005", "scene_number": 321}]},
+    {"question": "What does Tommy see when he reaches the beach at Malo-les-Bains?", "category": "early", "expected_scenes": [{"screenplay_id": "dunkirk-2017", "scene_number": 1}]},
+    {"question": "What does George say when Peter asks why he came along?", "category": "middle", "expected_scenes": [{"screenplay_id": "dunkirk-2017", "scene_number": 98}]},
+    {"question": "What happens to Farrier after he lands at La Panne?", "category": "late", "expected_scenes": [{"screenplay_id": "dunkirk-2017", "scene_number": 195}]},
+    {"question": "What is the Young Man's account explaining at the start of The Following?", "category": "early", "expected_scenes": [{"screenplay_id": "following-1998", "scene_number": 1}]},
+    {"question": "Who keeps the leather holdall after Cobb refuses the ticket?", "category": "middle", "expected_scenes": [{"screenplay_id": "following-1998", "scene_number": 45}]},
+    {"question": "What does Cobb threaten the Blonde with in her living room?", "category": "late", "expected_scenes": [{"screenplay_id": "following-1998", "scene_number": 88}]},
+    {"question": "What does the attendant say the elderly man asked for?", "category": "early", "expected_scenes": [{"screenplay_id": "inception-2010", "scene_number": 1}]},
+    {"question": "What does Mal urge Cobb to do from the opposite window?", "category": "middle", "expected_scenes": [{"screenplay_id": "inception-2010", "scene_number": 142}]},
+    {"question": "Where is Cobb when he wakes from the dream?", "category": "late", "expected_scenes": [{"screenplay_id": "inception-2010", "scene_number": 283}]},
+    {"question": "What unusual pattern does Murph see in the dust in her bedroom?", "category": "early", "expected_scenes": [{"screenplay_id": "interstellar-2014", "scene_number": 26}]},
+    {"question": "Who examines Coop in the farmhouse kitchen?", "category": "middle", "expected_scenes": [{"screenplay_id": "interstellar-2014", "scene_number": 183}]},
+    {"question": "Where has Brand arrived near the end of the screenplay?", "category": "late", "expected_scenes": [{"screenplay_id": "interstellar-2014", "scene_number": 365}]},
+    {"question": "What is shown in the first Polaroid photograph?", "category": "early", "expected_scenes": [{"screenplay_id": "memento-2000", "scene_number": 1}]},
+    {"question": "How does Leonard prepare to make a tattoo in the motel room?", "category": "middle", "expected_scenes": [{"screenplay_id": "memento-2000", "scene_number": 85}]},
+    {"question": "What does Leonard do after watching Teddy in the rear-view mirror?", "category": "late", "expected_scenes": [{"screenplay_id": "memento-2000", "scene_number": 178}]},
+    {"question": "How long does Strauss say the hearing took?", "category": "early", "expected_scenes": [{"screenplay_id": "oppenheimer-2023", "scene_number": 1}]},
+    {"question": "What name does Groves ask Oppenheimer to give him on the train?", "category": "middle", "expected_scenes": [{"screenplay_id": "oppenheimer-2023", "scene_number": 139}]},
+    {"question": "What happens to Einstein's hat by the lake?", "category": "late", "expected_scenes": [{"screenplay_id": "oppenheimer-2023", "scene_number": 277}]},
+    {"question": "Who is the passenger in the van told to wake at the Kyiv opera?", "category": "early", "expected_scenes": [{"screenplay_id": "tenet-2020", "scene_number": 1}]},
+    {"question": "What vehicle is idling beyond the fence at the Tallinn Freeport?", "category": "middle", "expected_scenes": [{"screenplay_id": "tenet-2020", "scene_number": 137}]},
+    {"question": "What does Priya tell the driver to do before the boy comes out?", "category": "late", "expected_scenes": [{"screenplay_id": "tenet-2020", "scene_number": 273}]},
+    {"question": "What are the clown-masked men doing at the start of The Dark Knight?", "category": "early", "expected_scenes": [{"screenplay_id": "the-dark-knight-2008", "scene_number": 1}]},
+    {"question": "What does the Batmobile report before Batman ejects?", "category": "middle", "expected_scenes": [{"screenplay_id": "the-dark-knight-2008", "scene_number": 194}]},
+    {"question": "Who is boarding the two ferries at the terminal?", "category": "late", "expected_scenes": [{"screenplay_id": "the-dark-knight-2008", "scene_number": 321}]},
+    {"question": "How many parts does Cutter say a magic trick has?", "category": "early", "expected_scenes": [{"screenplay_id": "the-prestige-2006", "scene_number": 1}]},
+    {"question": "What does Angier watch Borden do onstage at Pantages Theatre?", "category": "middle", "expected_scenes": [{"screenplay_id": "the-prestige-2006", "scene_number": 109}]},
+    {"question": "What does Borden notice on the walls of the abandoned theatre?", "category": "late", "expected_scenes": [{"screenplay_id": "the-prestige-2006", "scene_number": 217}]}
 ]
